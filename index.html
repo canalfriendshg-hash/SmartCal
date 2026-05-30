@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartCal — Agendamento Inteligente de Reuniões</title>
+  <meta name="description" content="Agende reuniões, convide colegas e gere links do Google Meet facilmente com o SmartCal."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- Animated background blobs -->
+<div class="bg-blob blob-1"></div>
+<div class="bg-blob blob-2"></div>
+<div class="bg-blob blob-3"></div>
+
+<div class="app-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M15 10l4.553-2.868A1 1 0 0121 8v8a1 1 0 01-1.447.868L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+        <span class="logo-text">SmartCal</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Painel</span>
+      </button>
+      <button class="nav-item" data-view="calendar" onclick="switchView('calendar', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Calendário</span>
+      </button>
+      <button class="nav-item" data-view="meetings" onclick="switchView('meetings', this)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Minhas Reuniões</span>
+        <span class="badge" id="meetingBadge">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-avatar-wrap">
+        <div class="user-avatar">DC</div>
+        <div class="user-info">
+          <span class="user-name">Diego Covre</span>
+          <span class="user-email">diego.covre@outlook.com</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Painel</h1>
+        <p class="page-subtitle" id="pageSubtitle">Bem-vindo de volta, Diego 👋</p>
+      </div>
+      <div class="topbar-right">
+        <div class="date-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="currentDate"></span>
+        </div>
+        <button class="btn-primary" onclick="openModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+          Nova Reunião
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard View -->
+    <section class="view active" id="view-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="#fff" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-label">Total de Reuniões</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#06b6d4,#0ea5e9)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#fff" stroke-width="2"/><path d="M12 6v6l4 2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-num" id="statUpcoming">0</span>
+            <span class="stat-label">Próximas</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="#fff" stroke-width="2"/><circle cx="9" cy="7" r="4" stroke="#fff" stroke-width="2"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-num" id="statInvited">0</span>
+            <span class="stat-label">Convidados</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 10l4.553-2.868A1 1 0 0121 8v8a1 1 0 01-1.447.868L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-num" id="statMeet">0</span>
+            <span class="stat-label">Links Meet</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-bottom">
+        <div class="section-card upcoming-section">
+          <div class="section-header">
+            <h2>Reuniões Próximas</h2>
+            <button class="link-btn" onclick="switchView('meetings', document.querySelector('[data-view=meetings]'))">Ver todas →</button>
+          </div>
+          <div class="upcoming-list" id="upcomingList">
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <p>Nenhuma reunião próxima</p>
+              <button class="btn-ghost" onclick="openModal()">Agende uma agora</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card quick-actions">
+          <h2>Ações Rápidas</h2>
+          <div class="quick-grid">
+            <button class="quick-btn" onclick="openModal()">
+              <div class="quick-icon">➕</div>
+              <span>Nova Reunião</span>
+            </button>
+            <button class="quick-btn" onclick="switchView('calendar', document.querySelector('[data-view=calendar]'))">
+              <div class="quick-icon">📆</div>
+              <span>Ver Calendário</span>
+            </button>
+            <button class="quick-btn" onclick="copyRandomMeet()">
+              <div class="quick-icon">🔗</div>
+              <span>Gerar Link</span>
+            </button>
+            <button class="quick-btn" onclick="switchView('meetings', document.querySelector('[data-view=meetings]'))">
+              <div class="quick-icon">📋</div>
+              <span>Todas as Reuniões</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendar View -->
+    <section class="view" id="view-calendar">
+      <div class="calendar-container section-card">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeMonth(-1)">&#8249;</button>
+          <h2 id="calMonthYear"></h2>
+          <button class="cal-nav" onclick="changeMonth(1)">&#8250;</button>
+        </div>
+        <div class="cal-weekdays">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="section-card day-meetings" id="dayMeetings" style="display:none">
+        <div class="section-header">
+          <h2 id="dayTitle">Reuniões neste dia</h2>
+          <button class="link-btn" onclick="document.getElementById('dayMeetings').style.display='none'">✕ Fechar</button>
+        </div>
+        <div id="dayMeetingsList"></div>
+      </div>
+    </section>
+
+    <!-- Meetings View -->
+    <section class="view" id="view-meetings">
+      <div class="meetings-toolbar">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" placeholder="Pesquisar reuniões…" oninput="renderMeetings()"/>
+        </div>
+        <div class="filter-group">
+          <input type="date" id="filterDateFrom" class="filter-date" title="Data inicial" onchange="renderMeetings()"/>
+          <input type="date" id="filterDateTo" class="filter-date" title="Data final" onchange="renderMeetings()"/>
+          <select id="filterStatus" onchange="renderMeetings()">
+            <option value="all">Todas</option>
+            <option value="upcoming">Próximas</option>
+            <option value="past">Passadas</option>
+          </select>
+        </div>
+      </div>
+      <div class="meetings-grid" id="meetingsGrid">
+        <div class="empty-state large">
+          <div class="empty-icon">🎯</div>
+          <p>Nenhuma reunião ainda</p>
+          <button class="btn-primary" onclick="openModal()">Agende sua primeira reunião</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- New Meeting Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="#fff" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h2 id="modalTitle">Agendar Reunião</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <form class="modal-form" id="meetingForm" onsubmit="saveMeeting(event)">
+      <input type="hidden" id="editId"/>
+
+      <div class="form-group">
+        <label for="meetTitle">Título da Reunião *</label>
+        <input type="text" id="meetTitle" placeholder="ex. Reunião Semanal da Equipe" required/>
+      </div>
+
+      <div class="form-group">
+        <label for="meetDesc">Descrição</label>
+        <textarea id="meetDesc" rows="3" placeholder="Sobre o que é esta reunião?"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="meetDate">Data *</label>
+          <input type="date" id="meetDate" required/>
+        </div>
+        <div class="form-group">
+          <label for="meetTime">Horário Início *</label>
+          <input type="time" id="meetTime" required/>
+        </div>
+        <div class="form-group">
+          <label for="meetDuration">Duração</label>
+          <select id="meetDuration">
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+            <option value="60" selected>1 hora</option>
+            <option value="90">1,5 horas</option>
+            <option value="120">2 horas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Convidar Pessoas</label>
+        <div class="invite-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/><path d="M22 6l-10 7L2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="email" id="inviteInput" placeholder="Adicione um email e pressione Enter"/>
+          <button type="button" class="invite-add-btn" onclick="addInvitee()">Adicionar</button>
+        </div>
+        <div class="invitees-list" id="inviteesList"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="meetAgenda">Pauta / Anotações</label>
+        <textarea id="meetAgenda" rows="3" placeholder="Pauta da reunião, pontos de discussão…"></textarea>
+      </div>
+
+      <div class="form-group meet-toggle-row">
+        <div class="toggle-info">
+          <div class="meet-logo">
+            <svg width="18" height="18" viewBox="0 0 48 48" fill="none">
+              <path d="M44 24c0 11-9 20-20 20S4 35 4 24 13 4 24 4s20 9 20 20z" fill="#00897B"/>
+              <path d="M29 24c0 2.76-2.24 5-5 5s-5-2.24-5-5 2.24-5 5-5 5 2.24 5 5z" fill="#fff"/>
+              <path d="M36 16l-7 8 7 8V16z" fill="#fff"/>
+            </svg>
+          </div>
+          <div>
+            <span class="toggle-label">Incluir Google Meet</span>
+            <span class="toggle-sub">O link do Meet é criado ao salvar no Google Agenda</span>
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="meetToggle" checked/>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="form-group color-group">
+        <label>Cor da Reunião</label>
+        <div class="color-options" id="colorOptions">
+          <button type="button" class="color-opt active" data-color="#6366f1" style="background:#6366f1" onclick="selectColor(this)"></button>
+          <button type="button" class="color-opt" data-color="#06b6d4" style="background:#06b6d4" onclick="selectColor(this)"></button>
+          <button type="button" class="color-opt" data-color="#10b981" style="background:#10b981" onclick="selectColor(this)"></button>
+          <button type="button" class="color-opt" data-color="#f59e0b" style="background:#f59e0b" onclick="selectColor(this)"></button>
+          <button type="button" class="color-opt" data-color="#ef4444" style="background:#ef4444" onclick="selectColor(this)"></button>
+          <button type="button" class="color-opt" data-color="#ec4899" style="background:#ec4899" onclick="selectColor(this)"></button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn-primary" id="saveBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Salvar Reunião
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Meeting Detail Modal -->
+<div class="modal-overlay" id="detailOverlay" onclick="closeDetailOnBg(event)">
+  <div class="modal detail-modal" id="detailModal">
+    <div class="modal-header" id="detailHeader">
+      <div class="modal-title-wrap">
+        <div class="modal-icon" id="detailIcon"></div>
+        <div>
+          <h2 id="detailTitle"></h2>
+          <span class="detail-time" id="detailTime"></span>
+        </div>
+      </div>
+      <div class="modal-header-actions">
+        <button class="icon-btn" title="Editar" onclick="editMeeting(currentDetailId)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn danger" title="Excluir" onclick="deleteMeeting(currentDetailId)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6M9 6V4h6v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="modal-close" onclick="closeDetail()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section" id="detailDesc"></div>
+      <div class="detail-section detail-meta">
+        <div class="meta-row"><span class="meta-label">📅 Data</span><span id="detailDate"></span></div>
+        <div class="meta-row"><span class="meta-label">⏱ Duração</span><span id="detailDuration"></span></div>
+      </div>
+      <!-- Google Calendar button (shown when no Meet link) -->
+      <div class="detail-section" id="detailGcalOnly" style="display:none">
+        <a class="btn-gcal full" id="addToGcalBtn" href="#" target="_blank">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Adicionar ao Google Agenda
+        </a>
+      </div>
+      <div class="detail-section" id="detailMeetSection">
+        <div class="meet-link-card">
+          <div class="meet-link-left">
+            <svg width="24" height="24" viewBox="0 0 48 48" fill="none">
+              <path d="M44 24c0 11-9 20-20 20S4 35 4 24 13 4 24 4s20 9 20 20z" fill="#00897B"/>
+              <path d="M29 24c0 2.76-2.24 5-5 5s-5-2.24-5-5 2.24-5 5-5 5 2.24 5 5z" fill="#fff"/>
+              <path d="M36 16l-7 8 7 8V16z" fill="#fff"/>
+            </svg>
+            <div>
+              <div class="meet-link-label">Google Meet</div>
+              <div class="meet-link-url" id="detailMeetLink"></div>
+            </div>
+          </div>
+          <button class="btn-copy" id="copyMeetBtn" onclick="copyMeetLink()">Copiar</button>
+        </div>
+        <div class="meet-action-row">
+          <a class="btn-join" id="joinMeetBtn" href="#" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 10l4.553-2.868A1 1 0 0121 8v8a1 1 0 01-1.447.868L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Entrar na Reunião
+          </a>
+          <a class="btn-gcal" id="addToGcalMeet" href="#" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Adicionar ao Google Agenda
+          </a>
+        </div>
+      </div>
+      <div class="detail-section" id="detailInviteesSection">
+        <h3>Pessoas Convidadas</h3>
+        <div class="invitee-chips" id="detailInvitees"></div>
+      </div>
+      <div class="detail-section" id="detailAgendaSection">
+        <h3>Pauta / Anotações</h3>
+        <p id="detailAgenda" class="agenda-text"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
